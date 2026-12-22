@@ -22,17 +22,18 @@ class KustosApp(App):
     def build(self):
         root = self.root
         curdir = dirname(__file__)
-        self.files = [filename for filename in glob(join(curdir, "images", "*"))]
+        self.files = []
+        #self.files = [filename for filename in glob(join(curdir, "images", "*"))]
         
         self.image_idx = 0
-        self.root.ids["main_img"].source = self.files[self.image_idx]
+        #self.root.ids["main_img"].source = self.files[self.image_idx]
         self._popup = None
 
     def on_pause(self):
         return True
 
     def next_image(self):
-        self.image_idx += 1
+        self.image_idx = (self.image_idx + 1) % len(self.files)
         self.root.ids["main_img"].source = self.files[self.image_idx]
 
     def show_load(self):
@@ -41,8 +42,11 @@ class KustosApp(App):
         self._popup.open()
 
     def callback_load(self, path, filename):
-        print(self.root.ids)
-        self.root.ids["txt_src_dir"].text = join(path, filename[0])
+        fullpath = join(path, filename[0])
+        self.files = [filename for filename in glob(join(fullpath, "*"))]
+        self.image_idx = 0
+        self.root.ids["main_img"].source = self.files[self.image_idx]
+        self.root.ids["txt_src_dir"].text = fullpath
         self._popup.dismiss()
 
     def close_popup(self):
