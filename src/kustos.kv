@@ -1,6 +1,7 @@
 BoxLayout:
     orientation: "vertical"
     GridLayout:
+        id: "grid_dirs"
         size_hint: (1, 0.2)
         cols: 3
         row_force_default: True
@@ -8,6 +9,7 @@ BoxLayout:
         Label:
             text: "Source Dir"
         TextInput:
+            id: txt_src_dir
             multiline: False
         Button:
             text: "Browse"
@@ -44,8 +46,14 @@ BoxLayout:
         FileChooserListView:
             id: filechooser
             rootpath: root.rootpath
-            dirselect: True
             on_selection: curpath.text = self.selection and self.selection[0]
+            # These three lines ensure that only directories can be selected.
+            dirselect: True
+            # filters out files
+            filters: ['']
+            # Make the filter apply to dirs too. This is already by default but
+            # made explicit.
+            filter_dirs: False
 
         BoxLayout:
             size_hint_y: None
@@ -55,5 +63,5 @@ BoxLayout:
                 on_release: app.close_popup()
 
             Button:
-                text: "Load"
+                text: "Use Directory"
                 on_release: app.callback_load(filechooser.path, filechooser.selection)

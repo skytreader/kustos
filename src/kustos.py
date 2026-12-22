@@ -1,6 +1,8 @@
 import kivy
 kivy.require("1.0.6")
 
+import os
+
 from kivy.app import App
 from kivy.factory import Factory
 from kivy.properties import ObjectProperty
@@ -13,7 +15,7 @@ from glob import glob
 class LoadDialog(FloatLayout):
     load = ObjectProperty(None)
     cancel = ObjectProperty(None)
-    rootpath = "/home/cestioco"
+    rootpath = os.getenv("HOME", os.getenv("PWD", "/"))
 
 class KustosApp(App):
 
@@ -39,7 +41,9 @@ class KustosApp(App):
         self._popup.open()
 
     def callback_load(self, path, filename):
-        pass
+        print(self.root.ids)
+        self.root.ids["txt_src_dir"].text = join(path, filename[0])
+        self._popup.dismiss()
 
     def close_popup(self):
         self._popup.dismiss()
