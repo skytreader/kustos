@@ -8,6 +8,7 @@ from kivy.factory import Factory
 from kivy.properties import ObjectProperty
 from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.image import Image
+from kivy.uix.label import Label
 from kivy.uix.popup import Popup
 from os.path import join, dirname
 from glob import glob
@@ -18,15 +19,15 @@ class LoadDialog(FloatLayout):
     rootpath = os.getenv("HOME", os.getenv("PWD", "/"))
 
 class KustosApp(App):
+    
+    SUPPORTED_IMG_EXTENSIONS = set(( "jpg", "jpeg", "png", "gif"))
 
     def build(self):
         root = self.root
         curdir = dirname(__file__)
         self.files = []
-        #self.files = [filename for filename in glob(join(curdir, "images", "*"))]
         
         self.image_idx = 0
-        #self.root.ids["main_img"].source = self.files[self.image_idx]
         self._popup = None
 
     def on_pause(self):
@@ -36,6 +37,12 @@ class KustosApp(App):
         self.image_idx = (self.image_idx + 1) % len(self.files)
         self.root.ids["main_img"].source = self.files[self.image_idx]
 
+    def _is_img_filename(self, filename):
+        parse = filename.rsplit(".", 1)
+        if len(parse) == 2:
+            return parse[0] in KustosApp.SUPPORTED_IMG_EXTENSIONS
+        return False
+
     def show_load(self):
         content = LoadDialog()
         self._popup = Popup(title="Load Source Directory", content=content, size_hint=(0.9, 0.9))
@@ -43,11 +50,20 @@ class KustosApp(App):
 
     def callback_load(self, path, filename):
         fullpath = join(path, filename[0])
-        self.files = [filename for filename in glob(join(fullpath, "*"))]
-        self.image_idx = 0
-        self.root.ids["main_img"].source = self.files[self.image_idx]
-        self.root.ids["txt_src_dir"].text = fullpath
-        self._popup.dismiss()
+        self.files = [filename for filename in glob(join(fullpath, "*")) if self._is_img_filename(filename)]
+        if self.files:
+            self.image_idx = 0
+            self.root.ids["main_img"].source = self.files[self.image_idx]
+            self.root.ids["txt_src_dir"].text = fullpath
+            self._popup.dismiss()
+        else:
+            # FIXME Label can overflow the bounds of the popup. Long paths
+            # should be properly truncated.
+            Popup(
+                title="Error",
+                content=Label(text=f"No images found in {fullpath}."),
+                size_hint=(0.7, 0.2)
+            ).open()
 
     def close_popup(self):
         self._popup.dismiss()
